@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#16372d" />
+  <meta name="description" content="Plan camping trips, coordinate group gear, and carry a USGS map offline with Camp Buddy." />
+  <title>Camp Buddy — Offline Navigation &amp; Group Trip Planner</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <button type="button" class="brand" id="brandHome" title="Back to Trips" aria-label="Camp Buddy, back to trips">
+      <span class="brand-icon" aria-hidden="true">&#9968;</span>
+      <span class="brand-copy">
+        <span class="brand-title">Camp Buddy</span>
+        <span class="brand-sub">Offline Navigation &amp; Group Trip Planner</span>
+      </span>
+    </button>
+
+    <div class="topbar-center">
+      <span id="networkStatusPill" class="pill pill-online" role="status" aria-live="polite">Online</span>
+      <span id="syncStatus" class="sync-status" role="status" aria-live="polite">Ready to sync</span>
+    </div>
+
+    <div class="topbar-actions" id="topbarActions">
+      <button type="button" class="btn btn-ghost btn-sm" id="btnSimulateOffline" title="Preview offline behavior without changing your browser connection">
+        Simulate Offline
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnOpenQaModal" title="Reset QA fixtures or inspect test credentials">
+        QA Reset
+      </button>
+      <div id="authUserControls" class="user-controls hidden">
+        <button type="button" class="btn btn-ghost btn-sm notif-btn" id="btnOpenNotifications">
+          Notifications <span id="notifBadge" class="badge hidden">0</span>
+        </button>
+        <div class="user-chip" id="userChip"></div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnLogout">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Toast / Banner -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- AUTH VIEW -->
+  <main id="authView" class="container auth-container">
+    <div class="auth-intro">
+      <span class="eyebrow">THE TRAIL STARTS HERE</span>
+      <h1>Plan together. Pack with confidence. Explore offline.</h1>
+      <p>One place for the route, the campsite, and everything your group needs to bring.</p>
+    </div>
+    <div class="auth-card card">
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tabLogin">Log In</button>
+        <button class="tab-btn" id="tabRegister">Create Account</button>
+      </div>
+
+      <div id="authError" class="alert alert-error hidden" role="alert"></div>
+      <div id="authSuccess" class="alert alert-success hidden" role="status"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="form-stack">
+        <h2>Log In to Camp Buddy</h2>
+        <p class="muted">Sign in to manage group trips, shared gear, and offline USGS maps.</p>
+        <label>
+          <span>Email</span>
+          <input type="email" id="loginEmail" autocomplete="email" placeholder="alex.morgan@campbuddy.test" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="loginPassword" autocomplete="current-password" placeholder="TrailTest!2026" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Log In</button>
+
+        <div class="qa-quick-fill">
+          <div class="muted small">Quick-fill QA Test Accounts (Password: <code>TrailTest!2026</code>):</div>
+          <div class="chip-row">
+            <button type="button" class="chip" data-fill-email="alex.morgan@campbuddy.test">A: Alex Morgan (Leader)</button>
+            <button type="button" class="chip" data-fill-email="sam.lee@campbuddy.test">B: Sam Lee (Member)</button>
+            <button type="button" class="chip" data-fill-email="mia.chen@campbuddy.test">C: Mia Chen (Outsider)</button>
+            <button type="button" class="chip hidden" data-fill-email="jordan.ch@campbuddy.test">Jordan (CH Sample)</button>
+            <button type="button" class="chip hidden" data-fill-email="taylor.ch@campbuddy.test">Taylor (CH Sample)</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="form-stack hidden">
+        <h2>Create Account</h2>
+        <p class="muted">Register a new camper profile to organize and join trips.</p>
+        <label>
+          <span>Full Name</span>
+          <input type="text" id="regName" autocomplete="name" placeholder="Alex Morgan" />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" id="regEmail" autocomplete="email" placeholder="camper@example.com" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" id="regPassword" autocomplete="new-password" placeholder="At least 6 characters" />
+        </label>
+        <label>
+          <span>Confirm Password</span>
+          <input type="password" id="regConfirmPassword" autocomplete="new-password" placeholder="Re-enter password" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- APP VIEW (Logged In) -->
+  <main id="appView" class="container hidden">
+    <!-- TRIP LIST VIEW -->
+    <section id="tripListSection">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">YOUR CAMPING HUB</span>
+          <h1>My Camping Trips</h1>
+          <p class="muted">Trips you lead or have been invited to join. Private trips from other groups are hidden.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline" id="btnRefreshTrips">Refresh</button>
+          <button class="btn btn-primary" id="btnOpenCreateTrip">+ Create Camping Trip</button>
+        </div>
+      </div>
+
+      <div id="tripListError" class="alert alert-error hidden" role="alert"></div>
+      <div id="tripGrid" class="trip-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- SINGLE TRIP WORKSPACE -->
+    <section id="tripWorkspaceSection" class="hidden">
+      <div class="workspace-header card">
+        <div class="workspace-header-top">
+          <button class="btn btn-ghost btn-sm" id="btnBackToTrips">&larr; All Trips</button>
+          <div class="workspace-header-actions">
+            <button class="btn btn-outline btn-sm" id="btnRefreshTrip">Refresh</button>
+            <button class="btn btn-outline btn-sm hidden" id="btnEditTrip">Edit Trip</button>
+            <button class="btn btn-primary btn-sm hidden" id="btnOpenInvite">Invite</button>
+          </div>
+        </div>
+        <div class="workspace-title-row">
+          <div>
+            <h1 id="wsTripName">Trip Name</h1>
+            <div class="meta-row">
+              <span id="wsTripLocation"></span>
+              <span>&bull;</span>
+              <span id="wsTripDates"></span>
+              <span>&bull;</span>
+              <span id="wsTripLeader"></span>
+            </div>
+          </div>
+          <div class="progress-badge-box">
+            <div class="small muted">Packing Progress</div>
+            <div id="wsProgressPct" class="big-stat">0.0%</div>
+          </div>
+        </div>
+
+        <nav class="subnav" id="tripSubnav" aria-label="Trip sections">
+          <button class="subnav-btn active" data-tab="dashboard">Dashboard</button>
+          <button class="subnav-btn" data-tab="shared-gear">Shared Gear</button>
+          <button class="subnav-btn" data-tab="my-gear">My Gear</button>
+          <button class="subnav-btn" data-tab="map">USGS Map &amp; Offline</button>
+          <button class="subnav-btn" data-tab="campsites">Campsites</button>
+        </nav>
+      </div>
+
+      <div id="tripActionError" class="alert alert-error hidden" role="alert"></div>
+      <div id="tripActionSuccess" class="alert alert-success hidden" role="status"></div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <div id="tab-dashboard" class="tab-panel">
+        <div class="stats-grid">
+          <div class="stat-card card">
+            <div class="stat-label">Total Gear Items</div>
+            <div class="stat-value" id="statTotal">0</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-label">Unassigned</div>
+            <div class="stat-value warn" id="statUnassigned">0</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-label">Assigned (Not Packed)</div>
+            <div class="stat-value info" id="statAssigned">0</div>
+          </div>
+          <div class="stat-card card">
+            <div class="stat-label">Packed &amp; Ready</div>
+            <div class="stat-value ok" id="statPacked">0</div>
+          </div>
+        </div>
+
+        <div class="progress-bar-wrap card">
+          <div class="row-between">
+            <strong>Overall Packing Completion</strong>
+            <strong id="dashProgressText">0.0%</strong>
+          </div>
+          <div class="progress-track">
+            <div id="dashProgressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Participants Card -->
+          <div class="card">
+            <div class="row-between">
+              <h3>Participants</h3>
+              <button class="btn btn-sm btn-primary hidden" id="btnDashInvite">Invite</button>
+            </div>
+            <ul id="participantsList" class="clean-list"></ul>
+          </div>
+
+          <!-- Attached Campsite Card -->
+          <div class="card">
+            <div class="row-between">
+              <h3>Attached Campsite</h3>
+              <button class="btn btn-sm btn-outline" id="btnGoCampsites">Find Campsite</button>
+            </div>
+            <div id="dashCampsiteBox" class="empty-state">
+              No campsite attached yet. Search campsites to attach one to this trip.
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Missing / Unassigned Gear -->
+          <div class="card">
+            <h3>Missing / Unassigned Gear</h3>
+            <div id="dashMissingList"></div>
+          </div>
+
+          <!-- Assigned but Not Packed -->
+          <div class="card">
+            <h3>Assigned, Not Packed Yet</h3>
+            <div id="dashNotPackedList"></div>
+          </div>
+        </div>
+
+        <div id="dashDuplicateBox" class="card alert-card hidden">
+          <h3>Duplicate Gear Warnings</h3>
+          <ul id="dashDuplicateList" class="clean-list"></ul>
+        </div>
+      </div>
+
+      <!-- TAB 2: SHARED GEAR -->
+      <div id="tab-shared-gear" class="tab-panel hidden">
+        <div class="card">
+          <div class="row-between wrap-row">
+            <div>
+              <h3>Shared Gear List</h3>
+              <p class="muted small">Coordinate group equipment, claim items, and track packing status.</p>
+            </div>
+            <button class="btn btn-primary" id="btnOpenAddGear">Add Item</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="pill-group" id="gearFilterPills">
+              <button class="filter-pill active" data-filter="all">All</button>
+              <button class="filter-pill" data-filter="unassigned">Unassigned / Missing</button>
+              <button class="filter-pill" data-filter="assigned">Assigned (Not Packed)</button>
+              <button class="filter-pill" data-filter="packed">Packed</button>
+            </div>
+            <select id="gearMemberFilter" class="select-sm" aria-label="Filter by member">
+              <option value="">All Members</option>
+            </select>
+          </div>
+
+          <div id="sharedGearDuplicateWarn" class="alert alert-warn hidden"></div>
+          <div id="sharedGearTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MY GEAR -->
+      <div id="tab-my-gear" class="tab-panel hidden">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <h3>My Gear</h3>
+              <p class="muted small">Items you have claimed responsibility for bringing on this trip.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btnGoSharedGear">Browse Shared Gear</button>
+          </div>
+          <div id="myGearListWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: USGS MAP & OFFLINE -->
+      <div id="tab-map" class="tab-panel hidden">
+        <div class="card map-header-card">
+          <div class="row-between wrap-row">
+            <div>
+              <h3>USGS Topographic Map &amp; Offline Cache</h3>
+              <div class="muted small">Source: USGS The National Map (USGSTopo MapServer)</div>
+            </div>
+            <div class="map-badges">
+              <span id="mapOfflineBadge" class="pill pill-neutral" role="status" aria-live="polite">Online Map Only (Not Cached)</span>
+              <span id="mapCoverageBadge" class="pill pill-neutral hidden" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+          <div id="mapHelp" class="map-help small">
+            <strong>Try it offline:</strong> Download an area while online, then select <em>Offline</em> in your browser's Network tools and reload this page. The map and saved tiles should still be available. Simulate Offline is a quick preview.
+          </div>
+        </div>
+
+        <div id="mapAlertBox" class="alert hidden" role="alert" aria-live="polite"></div>
+
+        <div class="map-layout">
+          <div class="map-main card">
+            <div id="leafletMap" class="leaflet-map" aria-label="Interactive USGS topographic map"></div>
+            <div class="map-footer-bar small muted">
+              <span id="mapCenterReadout">Center: --</span>
+              <span>Tip: Click anywhere on the map to populate pin coordinates.</span>
+            </div>
+          </div>
+
+          <div class="map-sidebar">
+            <!-- Add Shared Pin -->
+            <div class="card">
+              <h4>Share a Map Pin</h4>
+              <form id="pinForm" class="form-stack compact-form">
+                <label>
+                  <span>Pin Title</span>
+                  <input type="text" id="pinTitle" placeholder="Upper Pines Basecamp" />
+                </label>
+                <div class="two-input-row">
+                  <label>
+                    <span>Latitude (-90 to 90)</span>
+                    <input type="text" id="pinLat" placeholder="37.7381" />
+                  </label>
+                  <label>
+                    <span>Longitude (-180 to 180)</span>
+                    <input type="text" id="pinLng" placeholder="-119.5668" />
+                  </label>
+                </div>
+                <label>
+                  <span>Type</span>
+                  <select id="pinType">
+                    <option value="Campsite">Campsite</option>
+                    <option value="Trailhead">Trailhead</option>
+                    <option value="Water Source">Water Source</option>
+                    <option value="Parking">Parking</option>
+                    <option value="Emergency">Emergency</option>
+                    <option value="Viewpoint">Viewpoint</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Note</span>
+                  <input type="text" id="pinNotes" placeholder="Meet here before hiking" />
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm btn-block">Share Pin with Group</button>
+              </form>
+            </div>
+
+            <!-- Offline Area Download -->
+            <div class="card">
+              <h4>Download Map for Offline Use</h4>
+              <div class="form-stack compact-form">
+                <label>
+                  <span>Area Name</span>
+                  <input type="text" id="offlineAreaName" value="Yosemite Valley Core" />
+                </label>
+                <label>
+                  <span>Selection Mode</span>
+                  <select id="offlinePresetSelect">
+                    <option value="viewport">Current Map Viewport</option>
+                    <option value="yosemite-valley">Yosemite Valley (Upper Pines)</option>
+                    <option value="half-dome">Half Dome Backcountry</option>
+                  </select>
+                </label>
+                <div class="two-input-row">
+                  <label>
+                    <span>Min Zoom</span>
+                    <select id="offlineMinZoom">
+                      <option value="11" selected>11</option>
+                      <option value="12">12</option>
+                      <option value="13">13</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Max Zoom</span>
+                    <select id="offlineMaxZoom">
+                      <option value="12">12 (Fast)</option>
+                      <option value="13" selected>13 (Recommended)</option>
+                      <option value="14">14 (Detailed)</option>
+                    </select>
+                  </label>
+                </div>
+                <div id="offlineEstimateBox" class="estimate-box small" role="status" aria-live="polite">
+                  Estimated tiles: -- | Size: -- MB
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-outline btn-sm" id="btnPreviewBox">Preview Box</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnDownloadOffline">Download Area</button>
+                </div>
+
+                <!-- Download Progress -->
+                <div id="downloadProgressWrap" class="hidden">
+                  <div class="row-between small">
+                    <span id="downloadProgressLabel" role="status" aria-live="polite">Downloading tiles...</span>
+                    <strong id="downloadProgressPct">0%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div id="downloadProgressBar" class="progress-fill" style="width: 0%"></div>
+                  </div>
+                  <div class="btn-row download-actions">
+                    <button type="button" class="btn btn-outline btn-xs" id="btnCancelDownload">Cancel Download</button>
+                    <button type="button" class="btn btn-danger btn-xs" id="btnSimulateDrop">Simulate Network Drop (Test KH-07)</button>
+                  </div>
+                </div>
+              </div>
+
+              <h5 style="margin-top:14px;">Saved Offline Areas</h5>
+              <div id="offlineAreasList" class="small"></div>
+            </div>
+
+            <!-- Shared Pins List -->
+            <div class="card">
+              <h4>Shared Map Pins</h4>
+              <div id="pinsList" class="small"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CAMPSITES -->
+      <div id="tab-campsites" class="tab-panel hidden">
+        <div class="card">
+          <div class="row-between wrap-row">
+            <h3>Search &amp; Attach Campsite</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSavedCampsites" aria-pressed="false">Saved Campsites</button>
+          </div>
+          <p class="muted small">Find a campground by location or amenity and link it to this trip's Dashboard and Map.</p>
+          <div id="savedCampsitesResults" class="campsite-grid saved-campsites-grid hidden" aria-live="polite"></div>
+          <div class="campsite-search-bar">
+            <input type="search" id="campsiteSearchInput" aria-label="Search campsites by name, park, or location" placeholder="Search by name or park (e.g. Yosemite, Upper Pines, Tahoe)..." />
+            <select id="campsiteAmenitySelect" aria-label="Filter campsite amenities">
+              <option value="">All Amenities</option>
+              <option value="Potable Water">Potable Water</option>
+              <option value="Restrooms">Restrooms</option>
+              <option value="Fire Rings">Fire Rings</option>
+              <option value="Bear Lockers">Bear Lockers</option>
+              <option value="Showers">Showers</option>
+              <option value="Trail Access">Trail Access</option>
+              <option value="Pet Friendly">Pet Friendly</option>
+            </select>
+            <button class="btn btn-primary" id="btnSearchCampsites">Search</button>
+          </div>
+          <div id="campsitesResults" class="campsite-grid" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALS -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <!-- Create / Edit Trip Modal -->
+    <div id="tripModal" class="modal card hidden" role="dialog" aria-modal="true" aria-labelledby="tripModalTitle">
+      <div class="row-between">
+        <h3 id="tripModalTitle">Create Camping Trip</h3>
+        <button type="button" class="icon-close" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="tripModalError" class="alert alert-error hidden" role="alert"></div>
+      <form id="tripForm" class="form-stack">
+        <input type="hidden" id="tripFormId" />
+        <label>
+          <span>Trip Name</span>
+          <input type="text" id="tripFormName" placeholder="Yosemite Weekend" />
+        </label>
+        <label>
+          <span>Location</span>
+          <input type="text" id="tripFormLocation" placeholder="Yosemite National Park, CA" />
+        </label>
+        <div class="two-input-row">
+          <label>
+            <span>Start Date (YYYY-MM-DD)</span>
+            <input type="text" id="tripFormStart" inputmode="numeric" placeholder="2026-11-20" />
+          </label>
+          <label>
+            <span>End Date (YYYY-MM-DD)</span>
+            <input type="text" id="tripFormEnd" inputmode="numeric" placeholder="2026-11-22" />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="tripFormSubmit">Save Trip</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Invite Member Modal -->
+    <div id="inviteModal" class="modal card hidden" role="dialog" aria-modal="true" aria-labelledby="inviteModalTitle">
+      <div class="row-between">
+        <h3 id="inviteModalTitle">Invite Trip Member</h3>
+        <button type="button" class="icon-close" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="inviteModalError" class="alert alert-error hidden" role="alert"></div>
+      <form id="inviteForm" class="form-stack">
+        <label>
+          <span>Member Email</span>
+          <input type="email" id="inviteEmail" autocomplete="email" placeholder="sam.lee@campbuddy.test" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Invitation</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Add / Edit Gear Modal -->
+    <div id="gearModal" class="modal card hidden" role="dialog" aria-modal="true" aria-labelledby="gearModalTitle">
+      <div class="row-between">
+        <h3 id="gearModalTitle">Add Gear Item</h3>
+        <button type="button" class="icon-close" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="gearModalError" class="alert alert-error hidden" role="alert"></div>
+      <form id="gearForm" class="form-stack">
+        <input type="hidden" id="gearFormId" />
+        <label>
+          <span>Item Name</span>
+          <input type="text" id="gearFormName" placeholder="Camp Stove" />
+        </label>
+        <div class="two-input-row">
+          <label>
+            <span>Quantity</span>
+            <input type="number" id="gearFormQty" value="1" min="1" step="1" />
+          </label>
+          <label>
+            <span>Category</span>
+            <select id="gearFormCategory">
+              <option value="Shelter">Shelter</option>
+              <option value="Cooking">Cooking</option>
+              <option value="Water">Water</option>
+              <option value="Safety">Safety</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Navigation">Navigation</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>Notes (optional)</span>
+          <input type="text" id="gearFormNotes" placeholder="Compact stove" />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Gear</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Partial Quantity Claim Modal -->
+    <div id="claimModal" class="modal card hidden" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+      <div class="row-between">
+        <h3 id="claimModalTitle">Claim Part of an Item</h3>
+        <button type="button" class="icon-close" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <p class="muted small" id="claimFormMax">Choose how many you can bring.</p>
+      <div id="claimModalError" class="alert alert-error hidden" role="alert"></div>
+      <form id="claimForm" class="form-stack">
+        <input type="hidden" id="claimFormGearId" />
+        <label>
+          <span>Quantity to claim</span>
+          <input type="number" id="claimFormQuantity" value="1" min="1" step="1" required />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-primary" id="claimFormSubmit">Claim</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Notifications Modal -->
+    <div id="notifModal" class="modal card hidden" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+      <div class="row-between">
+        <h3 id="notifModalTitle">Notifications</h3>
+        <button type="button" class="icon-close" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="notifList" class="notif-list"></div>
+      <form id="notifPreferencesForm" class="preferences-form">
+        <h4>Notification Preferences</h4>
+        <p class="muted small">Choose which trip activity appears in your notifications.</p>
+        <label class="toggle-row"><input id="prefGearAdded" type="checkbox" checked /><span>Gear added</span></label>
+        <label class="toggle-row"><input id="prefGearClaimedPacked" type="checkbox" checked /><span>Gear claimed or packed</span></label>
+        <label class="toggle-row"><input id="prefTripUpdates" type="checkbox" checked /><span>Trip updates and map pins</span></label>
+        <label class="toggle-row"><input id="prefInvitations" type="checkbox" checked /><span>Invitations</span></label>
+        <button type="submit" class="btn btn-outline btn-sm" id="btnSaveNotifPrefs">Save Preferences</button>
+      </form>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="btnMarkAllRead">Mark All Read</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal>Close</button>
+      </div>
+    </div>
+
+    <!-- QA Reset Modal -->
+    <div id="qaModal" class="modal card hidden" role="dialog" aria-modal="true" aria-labelledby="qaModalTitle">
+      <div class="row-between">
+        <h3 id="qaModalTitle">QA Fixture Reset</h3>
+        <button type="button" class="icon-close" data-close-modal aria-label="Close dialog">&times;</button>
+      </div>
+      <p id="qaResetWarning" class="alert alert-warn small">
+        Reset replaces local trips, gear, pins, accounts, and sessions. You will be asked to confirm before it runs.
+      </p>
+      <p class="muted small">
+        <strong>Table 1:</strong> Alex Morgan, Sam Lee, Mia Chen; T1, T2, and G1–G3.<br />
+        <strong>CH Console Sample:</strong> Alex Morgan, Jordan, Taylor; one trip with sample gear.<br />
+        All sample accounts use <code>TrailTest!2026</code>.
+      </p>
+      <div class="form-stack">
+        <label>
+          <span>Fixture preset</span>
+          <select id="qaPresetSelect">
+            <option value="table1" selected>Table 1 QA fixture</option>
+            <option value="ch_sample">CH Console Sample</option>
+          </select>
+        </label>
+        <label class="toggle-row"><input id="qaEmptyGear" type="checkbox" /><span>Start with empty gear (AJ-04/AJ-06 or CH-03)</span></label>
+        <label class="toggle-row"><input id="qaEmptyTrips" type="checkbox" /><span>Start with no trips (fresh trip ID 1)</span></label>
+        <button type="button" class="btn btn-primary" id="btnResetQaSelected">Reset Selected Fixture</button>
+        <button type="button" class="btn btn-primary" id="btnResetQaDefault">
+          Reset QA Fixtures (A &amp; B in T1)
+        </button>
+        <button type="button" class="btn btn-outline" id="btnResetQaNoB">
+          Reset QA Fixtures (Only A in T1 — for AJ-03 Invite Test)
+        </button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnClearOfflineCache">
+          Clear Browser Offline Map Cache
+        </button>
+        <div class="qa-accounts muted small">
+          Table 1: <code>alex.morgan@campbuddy.test</code>, <code>sam.lee@campbuddy.test</code>, <code>mia.chen@campbuddy.test</code><br />
+          CH sample: <code>alex.morgan@campbuddy.test</code>, <code>jordan.ch@campbuddy.test</code>, <code>taylor.ch@campbuddy.test</code>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/map.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
+

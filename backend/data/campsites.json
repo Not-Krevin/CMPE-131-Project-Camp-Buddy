@@ -1,0 +1,291 @@
+[
+  {
+    "id": "cs-upper-pines",
+    "name": "Upper Pines Campground",
+    "park": "Yosemite National Park",
+    "location": "Yosemite National Park, CA",
+    "latitude": 37.7381,
+    "longitude": -119.5668,
+    "elevationFt": 4000,
+    "sites": 238,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Trail Access",
+      "Pet Friendly"
+    ],
+    "description": "Iconic Yosemite Valley campground with direct access to Mist Trail, Half Dome Trail, and Mirror Lake."
+  },
+  {
+    "id": "cs-lower-pines",
+    "name": "Lower Pines Campground",
+    "park": "Yosemite National Park",
+    "location": "Yosemite National Park, CA",
+    "latitude": 37.7405,
+    "longitude": -119.5699,
+    "elevationFt": 4000,
+    "sites": 60,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Pet Friendly"
+    ],
+    "description": "Riverside sites along the Merced River with views of Half Dome and easy valley shuttle access."
+  },
+  {
+    "id": "cs-north-pines",
+    "name": "North Pines Campground",
+    "park": "Yosemite National Park",
+    "location": "Yosemite National Park, CA",
+    "latitude": 37.7429,
+    "longitude": -119.5661,
+    "elevationFt": 4000,
+    "sites": 81,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Trail Access"
+    ],
+    "description": "Shaded pines at the confluence of Tenaya Creek and the Merced River near Mirror Lake."
+  },
+  {
+    "id": "cs-camp-4",
+    "name": "Camp 4",
+    "park": "Yosemite National Park",
+    "location": "Yosemite National Park, CA",
+    "latitude": 37.7418,
+    "longitude": -119.6025,
+    "elevationFt": 4000,
+    "sites": 36,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Bear Lockers",
+      "Trail Access"
+    ],
+    "description": "Historic walk-in climbers campground at the base of Yosemite Falls."
+  },
+  {
+    "id": "cs-wawona",
+    "name": "Wawona Campground",
+    "park": "Yosemite National Park",
+    "location": "Yosemite National Park, CA",
+    "latitude": 37.5416,
+    "longitude": -119.6716,
+    "elevationFt": 4000,
+    "sites": 93,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Pet Friendly"
+    ],
+    "description": "Quiet South Fork Merced River campground near Mariposa Grove of Giant Sequoias."
+  },
+  {
+    "id": "cs-tuolumne-meadows",
+    "name": "Tuolumne Meadows Campground",
+    "park": "Yosemite National Park",
+    "location": "Yosemite High Country, CA",
+    "latitude": 37.8732,
+    "longitude": -119.3568,
+    "elevationFt": 8600,
+    "sites": 304,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Trail Access"
+    ],
+    "description": "High-elevation subalpine basecamp along Tioga Road near Cathedral Lakes and Lembert Dome."
+  },
+  {
+    "id": "cs-fallen-leaf",
+    "name": "Fallen Leaf Campground",
+    "park": "Lake Tahoe Basin",
+    "location": "South Lake Tahoe, CA",
+    "latitude": 38.9255,
+    "longitude": -120.0568,
+    "elevationFt": 6350,
+    "sites": 206,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Showers",
+      "Pet Friendly"
+    ],
+    "description": "Forested campground steps from Fallen Leaf Lake and a short walk to Lake Tahoe beaches."
+  },
+  {
+    "id": "cs-dl-bliss",
+    "name": "D.L. Bliss State Park Campground",
+    "park": "D.L. Bliss State Park",
+    "location": "South Lake Tahoe, CA",
+    "latitude": 38.9776,
+    "longitude": -120.1011,
+    "elevationFt": 6300,
+    "sites": 150,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Showers",
+      "Trail Access"
+    ],
+    "description": "Perched above turquoise Lester Beach with direct access to the Rubicon Trail."
+  },
+  {
+    "id": "cs-emerald-bay",
+    "name": "Eagle Point Campground",
+    "park": "Emerald Bay State Park",
+    "location": "South Lake Tahoe, CA",
+    "latitude": 38.9532,
+    "longitude": -120.0906,
+    "elevationFt": 6500,
+    "sites": 100,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Showers",
+      "Trail Access"
+    ],
+    "description": "Scenic granite bluff overlooking Emerald Bay and Fannette Island."
+  },
+  {
+    "id": "cs-pfeiffer-big-sur",
+    "name": "Pfeiffer Big Sur Campground",
+    "park": "Pfeiffer Big Sur State Park",
+    "location": "Big Sur, CA",
+    "latitude": 36.2485,
+    "longitude": -121.7819,
+    "elevationFt": 250,
+    "sites": 169,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Showers",
+      "Trail Access",
+      "Pet Friendly"
+    ],
+    "description": "Redwood grove sites along the Big Sur River with coastal ridge trails."
+  },
+  {
+    "id": "cs-henry-coe",
+    "name": "Coe Ranch Campground",
+    "park": "Henry W. Coe State Park",
+    "location": "Morgan Hill, CA",
+    "latitude": 37.1869,
+    "longitude": -121.5472,
+    "elevationFt": 2600,
+    "sites": 20,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Trail Access",
+      "Pet Friendly"
+    ],
+    "description": "Diablo Range ridgeline campground overlooking rugged oak canyons near Morgan Hill and San Jose."
+  },
+  {
+    "id": "cs-castle-rock",
+    "name": "Castle Rock Trail Camp",
+    "park": "Castle Rock State Park",
+    "location": "Los Gatos, CA",
+    "latitude": 37.2294,
+    "longitude": -122.0947,
+    "elevationFt": 2700,
+    "sites": 20,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Trail Access"
+    ],
+    "description": "Hike-in Santa Cruz Mountains camp among sandstone boulders and redwoods."
+  },
+  {
+    "id": "cs-lodgepole",
+    "name": "Lodgepole Campground",
+    "park": "Sequoia National Park",
+    "location": "Sequoia National Park, CA",
+    "latitude": 36.6056,
+    "longitude": -118.7252,
+    "elevationFt": 6700,
+    "sites": 214,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Showers",
+      "Trail Access"
+    ],
+    "description": "Marble Fork Kaweah River basecamp two miles from General Sherman Tree and Tokopah Falls."
+  },
+  {
+    "id": "cs-jumbo-rocks",
+    "name": "Jumbo Rocks Campground",
+    "park": "Joshua Tree National Park",
+    "location": "Twentynine Palms, CA",
+    "latitude": 33.9918,
+    "longitude": -116.0628,
+    "elevationFt": 4400,
+    "sites": 124,
+    "amenities": [
+      "Restrooms",
+      "Fire Rings",
+      "Trail Access",
+      "Pet Friendly"
+    ],
+    "description": "Surreal monzogranite boulders and dark-sky stargazing in the Mojave Desert."
+  },
+  {
+    "id": "cs-kirby-cove",
+    "name": "Kirby Cove Campground",
+    "park": "Golden Gate National Recreation Area",
+    "location": "Sausalito, CA",
+    "latitude": 37.8278,
+    "longitude": -122.4893,
+    "elevationFt": 50,
+    "sites": 5,
+    "amenities": [
+      "Restrooms",
+      "Fire Rings",
+      "Trail Access"
+    ],
+    "description": "Secluded cypress beach cove with direct views of the Golden Gate Bridge."
+  },
+  {
+    "id": "cs-manzanita-lake",
+    "name": "Manzanita Lake Campground",
+    "park": "Lassen Volcanic National Park",
+    "location": "Shingletown, CA",
+    "latitude": 40.5357,
+    "longitude": -121.5648,
+    "elevationFt": 5890,
+    "sites": 179,
+    "amenities": [
+      "Restrooms",
+      "Potable Water",
+      "Fire Rings",
+      "Bear Lockers",
+      "Showers",
+      "Pet Friendly"
+    ],
+    "description": "Pine-shaded sites near Manzanita Lake with panoramic views of Lassen Peak."
+  }
+]
